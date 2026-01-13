@@ -178,14 +178,10 @@ class BlinkLiveStream:
             _LOGGER.debug("Starting copy from target to clients")
             while not self.target_reader.at_eof():
                 # Read header from the target server
-                data = await self.target_reader.read(9)
-
-                # Check if we have enough data for the header
-                if len(data) < 9:
-                    _LOGGER.warning(
-                        "Insufficient data for header: %d bytes, expected 9",
-                        len(data),
-                    )
+                try:
+                    data = await self.target_reader.readexactly(9)
+                except asyncio.IncompleteReadError:
+                    _LOGGER.info("Incomplete read for header, stopping")
                     break
 
                 # Handle the 9-byte IMMI protocol header
@@ -205,13 +201,11 @@ class BlinkLiveStream:
                     continue
 
                 # Read payload from the target server
-                data = await self.target_reader.read(payload_length)
-
-                # Check if we have enough data for the payload
-                if len(data) < payload_length:
+                try:
+                    data = await self.target_reader.readexactly(payload_length)
+                except asyncio.IncompleteReadError:
                     _LOGGER.warning(
-                        "Insufficient data for payload: %d bytes, expected %d",
-                        len(data),
+                        "Insufficient data for payload. Expected %d",
                         payload_length,
                     )
                     break

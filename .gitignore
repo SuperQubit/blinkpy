@@ -20,3 +20,11 @@ Pipfile.lock
 blink.json
 blinktest.py
 .vscode/*
+video*
+
+# User credentials and generated data
+blink_creds.json
+found_cameras.py
+homescreen*.json
+cre3
+.env

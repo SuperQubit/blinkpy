@@ -753,7 +753,7 @@ async def oauth_authorize_request(auth, hardware_id, code_challenge):
     """
     params = {
         "app_brand": "blink",
-        "app_version": "50.1",
+        "app_version": "51.0",
         "client_id": OAUTH_V2_CLIENT_ID,
         "code_challenge": code_challenge,
         "code_challenge_method": "S256",
