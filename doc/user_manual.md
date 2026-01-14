@@ -70,28 +70,46 @@ import found_cameras as fc
 
 ## 4. Scaricare i Video (`save.py`)
 
-Questo script scarica i video salvati nel cloud.
-
-### Configurazione
-Modifica `save.py` per usare la lista di telecamere desiderata. È consigliato usare le liste generate automaticamente:
-
-```python
-import found_cameras as fc
-
-# ... nel codice ...
-await download_videos(blink, camera=fc.current_cameras)
-# oppure
-await download_videos(blink, camera=fc.total_cameras)
-```
-
-Puoi personalizzare la data di inizio download modificando il parametro `since`:
-```python
-since="2025/12/01 00:00:00"
-```
+Questo script è stato aggiornato per essere utilizzato da riga di comando (CLI), permettendo di scegliere quali telecamere scaricare e per quale periodo senza modificare il codice.
 
 ### Utilizzo
+Lo script accetta diversi argomenti. Ecco alcuni esempi comuni:
+
+**1. Scaricare TUTTI i video (ultimi 60 giorni)**
 ```bash
-python save.py
+python save.py --camera-set total
 ```
 
-Video scaricati in: `./video/` (o percorso specificato nello script).
+**2. Scaricare video delle sole telecamere storiche (non più attive)**
+```bash
+python save.py --camera-set historical_only
+```
+
+**3. Scaricare video di una specifica telecamera**
+```bash
+python save.py --camera "Nome Camera"
+```
+*(Puoi ripetere l'opzione `--camera` più volte per più telecamere)*
+
+**4. Scaricare video da una data specifica**
+Usa l'opzione `--since` (formato YYYY/MM/DD HH:MM:SS) oppure `--since-days` (numero di giorni fa).
+```bash
+python save.py --camera-set current --since "2025/12/25 00:00:00"
+# Oppure per gli ultimi 10 giorni
+python save.py --camera-set current --since-days 10
+```
+
+### Opzioni Categorie (`--camera-set`)
+Le categorie disponibili (basate su `found_cameras.py`) sono:
+- `current`: Telecamere attualmente attive.
+- `historical`: Telecamere trovate nella cronologia.
+- `historical_only`: Telecamere storiche ma non attive.
+- `total` (o `all`): Tutte le telecamere unite.
+
+### Altre opzioni utili
+- `--stop N`: Scarica al massimo N video (default: 200).
+- `--save-dir PATH`: Specifica una cartella di destinazione diversa (default: `./video`).
+- `--list-cameras`: Mostra l'elenco delle telecamere selezionate ed esce senza scaricare.
+- `--version`: Mostra la versione dello script e della libreria.
+- `--verbose` (o `-v`): Abilita log dettagliati (livello INFO).
+- `--debug`: Abilita log di debug completi della libreria blinkpy.

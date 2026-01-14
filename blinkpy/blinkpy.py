@@ -417,7 +417,34 @@ class Blink:
                 result = response["media"]
                 if not result:
                     raise KeyError
-                videos.extend(result)
+                
+                # Client-side filtering because API might return older videos
+                page_videos = []
+                for item in result:
+                    created_at = item.get("created_at")
+                    if created_at:
+                         # item["created_at"] is strictly ISO8601 string, e.g. '2023-10-27T10:00:00+00:00'
+                         video_timestamp = parse(created_at).timestamp()
+                         if video_timestamp >= since_epochs:
+                             page_videos.append(item)
+                
+                # If we filtered out videos, it implies we reached the time boundary.
+                # However, to be safe against unsorted responses, we verify if ALL were filtered.
+                # If the page contains videos OLDER than since, we can likely stop pagination 
+                # if we assume reverse-chronological order.
+                
+                # A safer approach: add valid videos, and if we found ANY video older than since, 
+                # we stop pagination to save API calls (assuming reverse chrono order).
+                
+                if len(page_videos) < len(result):
+                    # We found at least one video older than 'since'.
+                    # Append valid ones and stop.
+                    videos.extend(page_videos)
+                    _LOGGER.info("Reached 'since' boundary on page %s. Stopping.", page)
+                    break
+                
+                videos.extend(page_videos)
+                
             except (KeyError, TypeError):
                 _LOGGER.info("No videos found on page %s. Exiting.", page)
                 break
