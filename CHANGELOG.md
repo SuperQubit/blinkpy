@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2026-01-14
+
+### Changed
+- **Code Quality**: Refactored `save.py` to comply with PEP 8 and Ruff standards.
+  - Added missing docstrings to public module and functions.
+  - Fixed line length violations.
+  - Optimized imports.
+
 ## [1.0.0] - 2026-01-14
 
 ### Added

@@ -1,6 +1,7 @@
+"""Script to download videos from Blink cameras."""
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 import argparse
 import asyncio
@@ -8,7 +9,8 @@ import asyncio
 from datetime import datetime, timedelta
 from pathlib import Path
 import sys
-from typing import Any, Iterable, Sequence, cast
+from typing import Any, cast
+from collections.abc import Iterable, Sequence
 import logging
 
 from blinkpy.auth import Auth
@@ -31,6 +33,7 @@ CAMERA_GROUPS: dict[str, Sequence[str]] = {
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse command line arguments."""
     parser = argparse.ArgumentParser(
         description="Download Blink videos with flexible camera selection.",
     )
@@ -111,6 +114,7 @@ def parse_args() -> argparse.Namespace:
 
 
 async def start(creds_path: Path) -> Blink:
+    """Initialize Blink session with credentials."""
     if not creds_path.exists():
         raise FileNotFoundError(f"Credentials file not found: {creds_path}")
     blink = Blink()
@@ -126,6 +130,7 @@ async def start(creds_path: Path) -> Blink:
 
 
 def resolve_since(value: str | None, days: int) -> str:
+    """Resolve the 'since' timestamp."""
     if value:
         try:
             datetime.strptime(value, DATE_FORMAT)
@@ -138,6 +143,7 @@ def resolve_since(value: str | None, days: int) -> str:
 
 
 def dedupe(names: Iterable[str]) -> list[str]:
+    """Remove duplicates from a list while preserving order."""
     seen: set[str] = set()
     ordered: list[str] = []
     for name in names:
@@ -151,6 +157,7 @@ def resolve_cameras(
     camera_sets: Sequence[str] | None,
     manual_cameras: Sequence[str] | None,
 ) -> list[str]:
+    """Resolve the final list of cameras from sets and manual inputs."""
     ordered: list[str] = []
     if camera_sets:
         for key in camera_sets:
@@ -169,6 +176,7 @@ async def download_videos(
     debug: bool,
     stop: int,
 ) -> None:
+    """Execute the video download process."""
     save_dir.mkdir(parents=True, exist_ok=True)
     camera_list = list(camera)
     camera_arg: list[str] | str = (
@@ -184,6 +192,7 @@ async def download_videos(
 
 
 async def run_cli(args: argparse.Namespace) -> int:
+    """Run the main CLI logic."""
     creds_path = Path(args.creds_file).expanduser().resolve()
     try:
         since = resolve_since(args.since, args.since_days)
@@ -193,15 +202,19 @@ async def run_cli(args: argparse.Namespace) -> int:
 
     if args.version:
         print(f"save.py version: {__version__}")
-        # blinkpy.__version__ comes from blinkpy/helpers/constants.py imported as __version__
-        # but shadowed by our local __version__.
+        # blinkpy.__version__ comes from blinkpy/helpers/constants.py
+        # imported as __version__ but shadowed by our local __version__.
         # We need to import it as an alias to avoid conflict.
         from blinkpy.helpers.constants import __version__ as blinkpy_version
         print(f"blinkpy version: {blinkpy_version}")
         return 0
 
     if args.verbose:
-        logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(message)s", datefmt="%H:%M:%S")
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s - %(message)s",
+            datefmt="%H:%M:%S",
+        )
 
     cameras = resolve_cameras(args.camera_set, args.camera)
     if not cameras:
@@ -222,7 +235,7 @@ async def run_cli(args: argparse.Namespace) -> int:
             await blink.refresh()
 
         if args.list_cameras:
-            print("Resolved cameras ({}):".format(len(cameras)))
+            print(f"Resolved cameras ({len(cameras)}):")
             for name in cameras:
                 print(f"- {name}")
             return 0
@@ -247,6 +260,7 @@ async def run_cli(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
+    """Entry point for the script."""
     args = parse_args()
     try:
         exit_code = asyncio.run(run_cli(args))
