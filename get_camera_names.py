@@ -1,10 +1,13 @@
+"""Script to discover Blink camera names from video history."""
 import asyncio
+from datetime import datetime, timedelta
 from blinkpy.blinkpy import Blink
 from blinkpy.auth import Auth
 from blinkpy.helpers.util import json_load
-from datetime import datetime, timedelta
+
 
 async def main():
+    """Discover camera names and save to found_cameras.py."""
     blink = Blink()
     # Load credentials
     try:
@@ -16,37 +19,38 @@ async def main():
         return
 
     print("Retrieving video metadata (this may take a moment)...")
-    
+
     # Check videos from the last 60 days
     since_date = (datetime.now() - timedelta(days=60)).strftime("%Y/%m/%d %H:%M:%S")
-    
+
     videos = await blink.get_videos_metadata(since=since_date, stop=20)
-    
+
     camera_names = set()
     for video in videos:
         name = video.get("device_name")
         if name:
             camera_names.add(name)
-            
-    sorted_names = sorted(list(camera_names))
-    
+
+    sorted_names = sorted(camera_names)
+
     print("\n--- Camera Names Found ---")
     current_cameras = set(blink.cameras.keys())
     for name in sorted_names:
-        status = " (Currently Active)" if name in current_cameras else " (Historical/Renamed)"
+        is_active = name in current_cameras
+        status = " (Currently Active)" if is_active else " (Historical/Renamed)"
         print(f"- {name}{status}")
 
     # Sort lists
-    current_cameras_list = sorted(list(current_cameras))
-    historical_cameras_list = sorted(list(camera_names))
-    total_cameras_list = sorted(list(current_cameras.union(camera_names)))
-    historical_only_cameras_list = sorted(list(camera_names - current_cameras))
+    current_cameras_list = sorted(current_cameras)
+    historical_cameras_list = sorted(camera_names)
+    total_cameras_list = sorted(current_cameras.union(camera_names))
+    historical_only_cameras_list = sorted(camera_names - current_cameras)
 
     # Save to file
     output_file = "found_cameras.py"
     with open(output_file, "w") as f:
         f.write("# Auto-generated list of cameras\n\n")
-        
+
         f.write("# Cameras found in video history (last 60 days)\n")
         f.write("historical_cameras = [\n")
         for name in historical_cameras_list:
@@ -70,7 +74,7 @@ async def main():
         for name in total_cameras_list:
             f.write(f"    \"{name}\",\n")
         f.write("]\n")
-    
+
     print(f"\nSuccessfully saved lists to '{output_file}'")
     print(f"- Current: {len(current_cameras_list)}")
     print(f"- Historical: {len(historical_cameras_list)}")

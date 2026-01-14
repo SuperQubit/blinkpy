@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2] - 2026-01-14
+
+### Changed
+- **Code Quality**: Sweeping refactor of all auxiliary scripts (`get_camera_names.py`, `live_view.py`, `login.py`) to pass Ruff linting.
+  - Added module and function docstrings.
+  - Resolved all formatting and line length warnings.
+
 ## [1.0.1] - 2026-01-14
 
 ### Changed
